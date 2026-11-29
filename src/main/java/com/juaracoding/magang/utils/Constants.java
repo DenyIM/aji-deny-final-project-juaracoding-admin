@@ -15,6 +15,7 @@ public final class Constants {
     // ==========================================
     public static final String BASE_URL = EnvConfig.get("HADIR_BASE_URL", "https://magang.dikahadir.com");
     public static final String ADMIN_LOGIN_URL = BASE_URL + "/authentication/login";
+    public static final String ADMIN_CHANGE_PASSWORD_URL = BASE_URL + "/authentication/change-password";
     public static final String ADMIN_DASHBOARD_URL = BASE_URL + "/dashboards/dashboard";
     public static final String ADMIN_PENDING_URL = BASE_URL + "/dashboards/pending";
     public static final String ADMIN_SISA_CUTI_URL = BASE_URL + "/laporan/sisa-cuti";

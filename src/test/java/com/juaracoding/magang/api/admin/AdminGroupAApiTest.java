@@ -33,7 +33,7 @@ import static io.restassured.RestAssured.given;
 
 /**
  * Pengujian Otomatisasi REST Assured API — Portal Admin Group A (Tester Deny).
- * Mencakup 65 Test Cases (SIT_ADM_API_001–030 & SIT_ADM_API_061–095):
+ * Mencakup 69 Test Cases (SIT_ADM_API_001–030, SIT_ADM_API_061–095, & SIT_ADM_API_131–134):
  * 1. Auth & JWT Security (001–010: 10 TCs)
  * 2. Users CRUD, Filter & Pagination (011–022: 12 TCs)
  * 3. Attendance & Corrections GET (023–030: 8 TCs)
@@ -41,6 +41,7 @@ import static io.restassured.RestAssured.given;
  * 5. Binary Export & Report Generation (072–081: 10 TCs)
  * 6. Upload Image Security & Static Host (082–086: 5 TCs)
  * 7. Sync Approval, Dashboard/Leave Summary, Contract & RBAC/IDOR (087–095: 9 TCs)
+ * 8. Admin Change Password API & Security (131–134: 4 TCs)
  */
 public class AdminGroupAApiTest extends BaseApiTest {
 
@@ -229,7 +230,10 @@ public class AdminGroupAApiTest extends BaseApiTest {
         if (adminToken == null) {
             return;
         }
-        String[] patterns = {"%testapi.deny.%", "%crud.api.%", "%rbac.patch.target%", "%rbac.delete.target%", "%escalation.fake.%"};
+        String[] patterns = {
+                "%testapi.deny.%", "%crud.api.%", "%rbac.patch.target%", "%rbac.delete.target%",
+                "%escalation.fake.%", "%ui.chgpass.%", "%api.chgpass.%"
+        };
         for (String pat : patterns) {
             try {
                 Response r = given()
@@ -1601,6 +1605,118 @@ public class AdminGroupAApiTest extends BaseApiTest {
         } finally {
             deleteUserQuietlyWithAdminToken(targetUserId);
             disposableUserIds.remove(targetUserId);
+        }
+    }
+
+    // =========================================================================
+    // BLOCK 8: ADMIN CHANGE PASSWORD API & SECURITY (SIT_ADM_API_131 - SIT_ADM_API_134)
+    // =========================================================================
+
+    @Test(priority = 66,
+          description = "SIT_ADM_API_131 - Admin mengubah password akun Admin sementara melalui PATCH /users/{id} & verifikasi login ulang",
+          groups = {"smoke", "regression", "positive"})
+    public void testSIT_ADM_API_131_AdminChangePasswordAndReauthenticateSuccess() {
+        EmployeeApiHelper.DisposableAdminAccount tempAdmin =
+                EmployeeApiHelper.createDisposableAdminAccount("api.chgpass.ok");
+        try {
+            String newPassword = "NewAdmPass#" + System.currentTimeMillis();
+            Response patchRes = given()
+                    .spec(getAuthenticatedSpec(adminToken))
+                    .body(Map.of("password", newPassword))
+            .when()
+                    .patch(Constants.API_USERS_ENDPOINT + "/" + tempAdmin.userId());
+            int patchStatus = patchRes.getStatusCode();
+            ExtentTestManager.logInfo("PATCH /users/" + tempAdmin.userId() + " -> HTTP " + patchStatus);
+
+            Assert.assertEquals(patchStatus, 200,
+                    "PATCH /users/{id} untuk mengubah password Admin seharusnya mengembalikan HTTP 200 OK, aktual: "
+                            + patchStatus + " | " + safePreview(patchRes));
+
+            Response authNewRes = unauthenticatedJsonSpec()
+                    .body(Map.of(
+                            "strategy", "local",
+                            "email", tempAdmin.email(),
+                            "password", newPassword
+                    ))
+            .when()
+                    .post(Constants.API_AUTH_ENDPOINT);
+            int authStatus = authNewRes.getStatusCode();
+            ExtentTestManager.logInfo("POST /authentication (password baru) -> HTTP " + authStatus);
+
+            Assert.assertTrue(authStatus == 200 || authStatus == 201,
+                    "Login ulang menggunakan password baru harus berhasil (200/201), aktual: HTTP " + authStatus);
+            Assert.assertNotNull(authNewRes.jsonPath().getString("accessToken"),
+                    "Login dengan password baru harus mengembalikan accessToken.");
+        } finally {
+            deleteUserQuietlyWithAdminToken(tempAdmin.userId());
+        }
+    }
+
+    @Test(priority = 67,
+          description = "SIT_ADM_API_132 - Tolak request PATCH /users/{id} ubah password tanpa Authorization Bearer Token",
+          groups = {"regression", "negative"})
+    public void testSIT_ADM_API_132_ChangePasswordWithoutTokenRejected() {
+        EmployeeApiHelper.DisposableAdminAccount tempAdmin =
+                EmployeeApiHelper.createDisposableAdminAccount("api.chgpass.noauth");
+        try {
+            Response res = unauthenticatedJsonSpec()
+                    .body(Map.of("password", "Unauthorized#123"))
+            .when()
+                    .patch(Constants.API_USERS_ENDPOINT + "/" + tempAdmin.userId());
+            int status = res.getStatusCode();
+            ExtentTestManager.logInfo("PATCH /users/" + tempAdmin.userId() + " (No Auth) -> HTTP " + status);
+
+            Assert.assertEquals(status, 401,
+                    "PATCH /users/{id} ubah password tanpa token wajib ditolak HTTP 401 Unauthorized, aktual: "
+                            + status + " | " + safePreview(res));
+        } finally {
+            deleteUserQuietlyWithAdminToken(tempAdmin.userId());
+        }
+    }
+
+    @Test(priority = 68,
+          description = "SIT_ADM_API_133 - [RBAC + IDOR] Karyawan biasa mencoba mengubah password akun Admin lain melalui PATCH /users/{adminId}",
+          groups = {"regression", "negative"})
+    public void testSIT_ADM_API_133_EmployeeIdorChangeAdminPasswordRejected() {
+        EmployeeApiHelper.DisposableAdminAccount tempAdmin =
+                EmployeeApiHelper.createDisposableAdminAccount("api.chgpass.idor");
+        try {
+            Response res = given()
+                    .spec(getAuthenticatedSpec(employeeToken))
+                    .body(Map.of("password", "HijackAdm#123"))
+            .when()
+                    .patch(Constants.API_USERS_ENDPOINT + "/" + tempAdmin.userId());
+            int status = res.getStatusCode();
+            ExtentTestManager.logInfo("PATCH /users/" + tempAdmin.userId() + " (EmployeeToken IDOR) -> HTTP " + status);
+
+            Assert.assertTrue(status == 401 || status == 403,
+                    "[SECURITY IDOR/RBAC] Karyawan biasa wajib ditolak (401/403) saat mencoba mengubah password akun Admin lain, aktual: HTTP "
+                            + status + " | " + safePreview(res));
+        } finally {
+            deleteUserQuietlyWithAdminToken(tempAdmin.userId());
+        }
+    }
+
+    @Test(priority = 69,
+          description = "SIT_ADM_API_134 - [Known Defect] Tolak ubah password Admin dengan panjang terlalu pendek ('123') melalui PATCH /users/{id}",
+          groups = {"regression", "negative"})
+    public void testSIT_ADM_API_134_ShortPasswordRejectedKnownDefect() {
+        EmployeeApiHelper.DisposableAdminAccount tempAdmin =
+                EmployeeApiHelper.createDisposableAdminAccount("api.chgpass.short");
+        try {
+            Response res = given()
+                    .spec(getAuthenticatedSpec(adminToken))
+                    .body(Map.of("password", "123"))
+            .when()
+                    .patch(Constants.API_USERS_ENDPOINT + "/" + tempAdmin.userId());
+            int status = res.getStatusCode();
+            ExtentTestManager.logInfo("PATCH /users/" + tempAdmin.userId() + " (password='123') -> HTTP " + status);
+
+            Assert.assertTrue(status == 400 || status == 422,
+                    "[KNOWN DEFECT] Backend seharusnya menolak password 3 karakter ('123') dengan HTTP 400/422; "
+                            + "aktualnya server menerima dengan HTTP " + status + " | " + safePreview(res));
+        } finally {
+            deleteUserQuietlyWithAdminToken(tempAdmin.userId());
         }
     }
 }

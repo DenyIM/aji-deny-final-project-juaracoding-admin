@@ -33,6 +33,8 @@ public final class EmployeeApiHelper {
 
     public record EmployeeSession(String token, String userId) {}
 
+    public record DisposableAdminAccount(String userId, String email, String initialPassword) {}
+
     private EmployeeApiHelper() {
         // Private constructor to prevent instantiation
     }
@@ -446,6 +448,77 @@ public final class EmployeeApiHelper {
             logger.warn("Could not query VALID_NIK_POOL availability: {}", e.getMessage());
         }
         return Constants.VALID_NIK_POOL[0];
+    }
+
+    /**
+     * Membuat akun Admin sementara (disposable, isVerified=true, role_id=admin)
+     * agar pengujian ubah password UI & API terisolasi tanpa menyentuh akun staging utama.
+     *
+     * @param emailPrefix prefix email unik untuk identifikasi test
+     * @return DisposableAdminAccount berisi userId, email, dan initialPassword
+     */
+    public static DisposableAdminAccount createDisposableAdminAccount(String emailPrefix) {
+        Response adminAuth = BaseApiTest.authenticate(Constants.ADMIN_EMAIL, Constants.ADMIN_PASSWORD_ENCODED);
+        int authStatus = adminAuth.getStatusCode();
+        if (authStatus != 200 && authStatus != 201) {
+            throw new IllegalStateException("Admin API authentication failed with HTTP " + authStatus);
+        }
+        String adminToken = adminAuth.jsonPath().getString("accessToken");
+        String companyId = adminAuth.jsonPath().getString("user.company_id");
+
+        String nik = findAvailableNikFromPool();
+        long ts = System.currentTimeMillis();
+        String uniqueEmail = emailPrefix + "." + ts + "@hadir.com";
+        String initialPassword = "TempAdm#" + ts;
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("nik", nik);
+        body.put("fullname", "QA Temp Admin " + ts);
+        body.put("email", uniqueEmail);
+        body.put("password", initialPassword);
+        body.put("company_code", "DIKA");
+        if (companyId != null && !companyId.isBlank()) {
+            body.put("company_id", companyId);
+        }
+        body.put("is_mobile", false);
+        body.put("role_id", "admin");
+        body.put("isVerified", true);
+
+        Response createRes = given()
+                .spec(authSpec(adminToken))
+                .body(body)
+        .when()
+                .post(Constants.API_USERS_ENDPOINT)
+        .then()
+                .extract()
+                .response();
+
+        if (createRes.getStatusCode() != 200 && createRes.getStatusCode() != 201) {
+            throw new IllegalStateException("Gagal membuat disposable Admin via POST /users: HTTP "
+                    + createRes.getStatusCode() + " - " + createRes.asString());
+        }
+
+        String userId = createRes.jsonPath().getString("id");
+        if (userId == null || userId.isBlank()) {
+            Response lookup = given()
+                    .spec(authSpec(adminToken))
+                    .queryParam("email", uniqueEmail)
+            .when()
+                    .get(Constants.API_USERS_ENDPOINT);
+            List<String> ids = lookup.jsonPath().getList("data.id");
+            if (ids != null && !ids.isEmpty()) {
+                userId = ids.get(0);
+            }
+        }
+        if (userId == null || userId.isBlank()) {
+            throw new IllegalStateException("Disposable Admin berhasil dibuat tetapi userId tidak ditemukan.");
+        }
+
+        if (!Boolean.TRUE.equals(createRes.jsonPath().get("isVerified"))) {
+            setUserActiveStatus(userId, true);
+        }
+        logger.info("Created disposable Admin account: userId={}, email={}", userId, uniqueEmail);
+        return new DisposableAdminAccount(userId, uniqueEmail, initialPassword);
     }
 
     /**
