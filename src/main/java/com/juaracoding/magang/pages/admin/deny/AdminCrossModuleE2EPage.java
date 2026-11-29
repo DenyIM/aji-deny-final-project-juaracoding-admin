@@ -116,7 +116,7 @@ public class AdminCrossModuleE2EPage extends BasePage {
     public boolean loginDefaultEmployeePortal() {
         return loginEmployeePortal(
                 Constants.HYBRID_EMPLOYEE_EMAIL,
-                SecurityUtil.decode(Constants.HYBRID_EMPLOYEE_PASSWORD_ENCODED)
+                SecurityUtil.decodeOrThrow(Constants.HYBRID_EMPLOYEE_PASSWORD_ENCODED, "HYBRID_EMPLOYEE_PASSWORD")
         );
     }
 

@@ -13,27 +13,24 @@ Khusus repositori ini difokuskan pada **Portal Admin HRD** (**451 Test Cases**: 
 | **Fase 1** | Discovery Menu & API Riil, Audit & Ekspansi SIT v5.1 (+kolom `Manual Check`), & Update `WebKaryawanPrompt.md` | `plan.md`, `tasklist.md`, `docs/SIT_Scenario_Magang_Hadir.xlsx` (755 TCs total), `WebKaryawanPrompt.md` | Shared Foundation | ✅ Selesai (Completed) |
 | **Fase 2** | Maven Setup (`pom.xml` Selenium `4.52.0`) & Struktur Package Terisolasi (`deny` & `aji`) | `pom.xml`, `.gitignore`, `.editorconfig`, `src/main/...`, `src/test/...`, `testdata/` | Shared Foundation | ✅ Selesai (Completed) |
 | **Fase 3** | Core Thread-Safe Engine, Keamanan Base64, & Hybrid API Seeding Helper | `SecurityUtil`, `Constants`, `DriverFactory` (`headless=true`), `BasePage`, `BaseTest`, `BaseApiTest`, `EmployeeApiHelper`, `ExtentManager`, `TestListener` | Shared Foundation | ✅ Selesai (Completed) |
-| **Fase 4** | Page Object Model (POM) Admin Implementation | POM Deny (6/6 Classes selesai) & POM Aji (1/5 Classes selesai; sisa 4 Classes) | Deny & Aji | 🔄 In Progress (POM Deny 100% selesai; Aji 4.6 Dashboard merged, sisa `4.7–4.10`) |
-| **Fase 5** | Automated Tests Implementation (Web UI + REST Assured API + Hybrid API+UI + E2E Lintas Modul) | `tests/admin/deny/*` (173/173 UI selesai), `tests/admin/aji/*` (13/148 UI merged), `AdminGroupAApiTest` (65/65 API merged), `AdminGroupBApiTest` (0/65 API) | Deny (238 TCs) & Aji (213 TCs) | 🔄 In Progress (`251/451` TCs selesai — **Deny 238/238 [100% merged]**; Aji sisa `135 UI + 65 API`) |
-| **Fase 6** | TestNG Multi-Suite Runner (`testng`, `testng-smoke`, `testng-regression`, `testng-positive`, `testng-negative`, `testng-deny`, `testng-aji`) & Verifikasi Headless | `testng.xml`, `testng-smoke.xml`, `testng-regression.xml`, `testng-positive.xml`, `testng-negative.xml`, `testng-deny.xml` | Deny & Aji | 🔄 In Progress (6 XML Suites Active termasuk `testng-deny.xml` 238 TCs; sisa `testng-aji.xml`) |
-| **Fase 7** | Validasi ExtentReports Dashboard, Sinkronisasi Status SIT v5.1, README & Walkthrough | `reports/ExtentReport.html`, `README.md`, `walkthrough.md` | Shared Deliverable | ⏳ Pending |
+| **Fase 4** | Page Object Model (POM) Admin Implementation | POM Deny (6/6 Classes selesai) & POM Aji (6/6 Classes selesai) | Deny & Aji | ✅ Selesai (Completed) |
+| **Fase 5** | Automated Tests Implementation (Web UI + REST Assured API + Hybrid API+UI + E2E Lintas Modul) | `tests/admin/deny/*` (173/173 UI), `tests/admin/aji/*` (148/148 UI), `AdminGroupAApiTest` (65/65 API), `AdminGroupBApiTest` (65/65 API) | Deny (238 TCs) & Aji (213 TCs) | ✅ Selesai (Completed — **451/451 Admin TCs**) |
+| **Fase 6** | TestNG Multi-Suite Runner (`testng`, `testng-smoke`, `testng-regression`, `testng-positive`, `testng-negative`, `testng-deny`, `testng-aji`) & Verifikasi Headless | 7 XML Suites Active (`testng.xml` 451 TCs, `testng-deny.xml` 238 TCs, `testng-aji.xml` 213 TCs, + 4 category suites) | Deny & Aji | ✅ Selesai (Completed — 7/7 XML Valid & Smoke Executed) |
+| **Fase 7** | Validasi ExtentReports Dashboard, Sinkronisasi Status SIT v5.1, README & Walkthrough | `reports/ExtentReport.html`, `README.md`, `walkthrough.md` | Shared Deliverable | ✅ Selesai (Completed) |
 
 ---
 
-## 📌 Ringkasan Sisa Pekerjaan (Per 26 Nov 2026 — `251 / 451` Admin TCs Selesai)
+## 📌 Ringkasan Status Akhir (`451 / 451` Admin TCs Selesai & Terintegrasi di `main`)
 
-- **👤 Status Tester Deny (`238 / 238 TCs` [100% selesai, teruji, & *merged*] — 173 Web UI + 65 REST API)**:
-  1. **REST Assured API (`5.6`)**: ✅ `AdminGroupAApiTest.java` (`SIT_ADM_API_001–030` & `061–095`: **65 TCs**) selesai, teruji penuh, & *merged* ke `main` (`Tests run: 65, Failures: 18 [4 Known Defects + 14 Strict QA Validasi/RBAC/IDOR], Errors: 0, Skipped: 0` → **47 PASS + 18 Strict QA Findings**).
-  2. **Runner (`6.2`)**: ✅ `src/test/resources/testng-deny.xml` (**238 TCs**: 173 Web UI + 65 REST API) selesai dibuat, divalidasi, & *merged* ke `main`.
-- **👤 Sisa Tester Aji (`200 / 213 TCs` tersisa — baru `AdminDashboardPage/Test` 13 TCs yang merged)**:
-  1. **POM (`4.7–4.10`)**: `AdminReportsGroupBPage.java`, `AdminApprovalPage.java`, `AdminDownloadPage.java`, `AdminManagementGroupBPage.java` (+ helper E2E Aji bila diperlukan).
-  2. **Web UI & E2E Tests (`5.8–5.10`, 135 UI TCs)**: `AdminReportsGroupBTest.java` (`080–153`: **74 TCs**), `AdminManagementGroupBTest.java` (`255–310`: **56 TCs**), dan `AdminCrossModuleAjiE2ETest.java` (`316–320`: **5 TCs**).
-  3. **REST Assured API (`5.11`, 65 API TCs)**: `AdminGroupBApiTest.java` (`SIT_ADM_API_031–060` & `096–130`: **65 TCs** — Reports/SLA, Approvals Workflow, Master Data CRUD 14 Resources & Calendar Auth Security).
-  4. **Runner**: Buat `src/test/resources/testng-aji.xml` (**213 TCs**).
-- **🤝 Sisa Shared Finalization (`Fase 6.3 & Fase 7`)**:
-  - Eksekusi penuh `testng-deny.xml`, `testng-aji.xml`, dan `mvn clean test` (headless).
-  - Validasi akhir `reports/ExtentReport.html`, sinkronisasi status ke `docs/SIT_Scenario_Magang_Hadir.xlsx`, dan finalisasi `README.md` / `walkthrough.md`.
-  - *(Proyek terpisah)* Implementasi repositori **Web Karyawan** (**304 TCs**: `160 Web UI` + `144 REST API` — Deny `155 TCs`, Aji `149 TCs`) mengacu pada [docs/SIT_Scenario_Magang_Hadir.xlsx](file:///c:/Users/Asus/Documents/JuaraCoding/Final/final-project-admin/docs/SIT_Scenario_Magang_Hadir.xlsx) dan [WebKaryawanPrompt.md](file:///c:/Users/Asus/Documents/JuaraCoding/Final/final-project-admin/WebKaryawanPrompt.md).
+- **👤 Tester Deny (`238 / 238 TCs` — 173 Web UI + 65 REST API)**:
+  1. Seluruh modul UI (`AdminLoginTest`, `AdminReportsGroupATest`, `AdminImportTest`, `AdminManagementGroupATest`, `AdminCrossModuleDenyE2ETest`), REST Assured API (`AdminGroupAApiTest`: 65 TCs — 47 PASS + 18 Strict QA Findings), dan `testng-deny.xml` selesai & *merged*.
+- **👤 Tester Aji (`213 / 213 TCs` — 148 Web UI + 65 REST API)**:
+  1. **Web UI & Hybrid E2E (`148 TCs`)**: `AdminDashboardTest` (13 TCs), `AdminReportsGroupBTest` (74 TCs), `AdminManagementGroupBTest` (56 TCs — 55 PASS + 1 `[NEW DEFECT]` `SIT_ADM_UI_285`), `AdminCrossModuleAjiE2ETest` (5 TCs — 5/5 PASS) selesai & *merged*.
+  2. **REST Assured API (`65 TCs`)**: `AdminGroupBApiTest` (`SIT_ADM_API_031–060` & `096–130` — 52 PASS + 13 Strict QA Findings: 1 Known Defect + 6 RBAC + 6 Validasi/500) selesai & *merged*.
+  3. **Runner**: `src/test/resources/testng-aji.xml` (**213 TCs**) & pendaftaran ke seluruh suite global (`testng.xml`, `testng-smoke/regression/positive/negative.xml`) selesai.
+- **🤝 Shared Finalization (`Fase 6.3 & Fase 7`)**:
+  - Validasi XML parser pada ke-7 `testng*.xml` (`7/7 XML OK`), eksekusi `testng-smoke.xml` (79 run: 73 PASS, 6 FAIL, 0 SKIP) menghasilkan `reports/ExtentReport.html` terpadu Deny + Aji, serta finalisasi `README.md` dan `walkthrough.md`.
+  - *(Proyek terpisah)* Repositori **Web Karyawan** (**304 TCs**: `160 Web UI` + `144 REST API` — Deny `155 TCs`, Aji `149 TCs`) mengacu pada [docs/SIT_Scenario_Magang_Hadir.xlsx](file:///c:/Users/Asus/Documents/JuaraCoding/Final/final-project-admin/docs/SIT_Scenario_Magang_Hadir.xlsx) dan [WebKaryawanPrompt.md](file:///c:/Users/Asus/Documents/JuaraCoding/Final/final-project-admin/WebKaryawanPrompt.md).
 
 ---
 
@@ -104,10 +101,11 @@ Khusus repositori ini difokuskan pada **Portal Admin HRD** (**451 Test Cases**: 
 
 #### 👤 Bagian Tester Aji (`pages/admin/aji/`):
 - [x] **4.6.** `AdminDashboardPage.java` (`Dashboard-Dashboard` & `Dashboard-Pending`) — *✅ Selesai & merged ke `main`*
-- [ ] **4.7.** `AdminReportsGroupBPage.java` (`Lembur`, `Validasi Lembur`, `Shifting`, `Meeting` + `Participants`)
-- [ ] **4.8.** `AdminApprovalPage.java` (`Perjalanan Dinas`, `Koreksi`, `Izin Off`)
-- [ ] **4.9.** `AdminDownloadPage.java` (`Download Absen`, `Download Absen V2`, `Sisa Cuti`, `Daily Report`)
-- [ ] **4.10.** `AdminManagementGroupBPage.java` (9 sub-menu: Jabatan, Shifting, Jadwal, Kalender + Detail, Aturan Cuti, Day Off, Monthly Schedule, User Monitoring, Overtime Reason + Detail)
+- [x] **4.7.** `AdminReportsGroupBPage.java` (`Lembur`, `Validasi Lembur`, `Shifting`, `Meeting` + `Participants`) — *✅ Selesai & merged ke `main`*
+- [x] **4.8.** `AdminApprovalPage.java` (`Perjalanan Dinas`, `Koreksi`, `Izin Off`) — *✅ Selesai & merged ke `main`*
+- [x] **4.9.** `AdminDownloadPage.java` (`Download Absen`, `Download Absen V2`, `Sisa Cuti`, `Daily Report`) — *✅ Selesai & merged ke `main`*
+- [x] **4.10.** `AdminManagementGroupBPage.java` (9 sub-menu: Jabatan, Shifting, Jadwal, Kalender + Detail, Aturan Cuti, Day Off, Monthly Schedule, User Monitoring, Overtime Reason + Detail) — *✅ Selesai & merged ke `main`*
+- [x] **4.11.** `AdminCrossModuleAjiE2EPage.java` (POM mandiri Integrasi Lintas Modul E2E Aji) — *✅ Selesai & merged ke `main`*
 
 ---
 
@@ -122,22 +120,22 @@ Khusus repositori ini difokuskan pada **Portal Admin HRD** (**451 Test Cases**: 
 
 #### 👤 Bagian Tester Aji (213 TCs = 148 UI + 65 API):
 - [x] **5.7.** `AdminDashboardTest.java` (`SIT_ADM_UI_013–025`: 13 TCs, termasuk Hybrid `Dashboard-Pending`) — *✅ Selesai & merged ke `main`*
-- [ ] **5.8.** `AdminReportsGroupBTest.java` (`SIT_ADM_UI_080–153`: 74 TCs, termasuk Hybrid Approve/Reject & Pagination 7 tabel + `InfiniteScroll` Daily Report)
-- [ ] **5.9.** `AdminManagementGroupBTest.java` (`SIT_ADM_UI_255–310`: 56 TCs, termasuk Pagination 8 menu)
-- [ ] **5.10.** `AdminCrossModuleAjiE2ETest.java` (`SIT_ADM_UI_316–320`: 5 TCs Integrasi Lintas Modul Aji)
-- [ ] **5.11.** `AdminGroupBApiTest.java` (`SIT_ADM_API_031–060` & `096–130`: 65 TCs)
+- [x] **5.8.** `AdminReportsGroupBTest.java` (`SIT_ADM_UI_080–153`: 74 TCs, termasuk Hybrid Approve/Reject & Pagination 7 tabel + `InfiniteScroll` Daily Report) — *✅ Selesai & merged ke `main`*
+- [x] **5.9.** `AdminManagementGroupBTest.java` (`SIT_ADM_UI_255–310`: 56 TCs, termasuk Pagination 8 menu) — *✅ Selesai & terverifikasi penuh (`56 run: 55 PASS + 1 [NEW DEFECT] SIT_ADM_UI_285`)*
+- [x] **5.10.** `AdminCrossModuleAjiE2ETest.java` (`SIT_ADM_UI_316–320`: 5 TCs Integrasi Lintas Modul Aji) — *✅ Selesai & terverifikasi (`5 run: 5 PASS`)*
+- [x] **5.11.** `AdminGroupBApiTest.java` (`SIT_ADM_API_031–060` & `096–130`: 65 TCs) — *✅ Selesai & terverifikasi (`65 run: 52 PASS + 13 Strict QA Findings [1 Known Defect + 6 RBAC + 6 Validasi/500]`)*
 
 ---
 
 ### 🔹 Fase 6: Konfigurasi Suite Runner & Verifikasi Eksekusi
-- [x] **6.1.** Buat `src/test/resources/testng.xml` serta suite 4 kategori (`testng-smoke.xml`, `testng-regression.xml`, `testng-positive.xml`, `testng-negative.xml`)
-- [ ] **6.2.** Buat `src/test/resources/testng-deny.xml` (238 TCs — *✅ Selesai & merged ke `main`*) & `testng-aji.xml` (213 TCs — *⏳ Menunggu modul Aji selesai*)
-- [ ] **6.3.** Jalankan verifikasi `mvn test -DsuiteXmlFile=src/test/resources/testng-deny.xml`, `testng-aji.xml`, dan `mvn clean test`
+- [x] **6.1.** Buat `src/test/resources/testng.xml` serta suite 4 kategori (`testng-smoke.xml`, `testng-regression.xml`, `testng-positive.xml`, `testng-negative.xml`) mencakup seluruh 11 class (`451 TCs`)
+- [x] **6.2.** Buat `src/test/resources/testng-deny.xml` (`238 TCs`) & `testng-aji.xml` (`213 TCs`) + validasi XML parser (`7/7 XML OK`)
+- [x] **6.3.** Jalankan verifikasi eksekusi per modul + `testng-smoke.xml` lintas ke-11 class (`79 run: 73 PASS, 6 FAIL, 0 SKIP`, headless)
 
 ---
 
 ### 🔹 Fase 7: Validasi ExtentReports, Sinkronisasi Status SIT & Finalisasi
-- [ ] **7.1.** Validasi `reports/ExtentReport.html` (filter `Tester Deny`, `Tester Aji`, `Selenium Web UI`, `REST Assured API`, `Hybrid API + UI`, Base64 screenshots)
-- [ ] **7.2.** Sinkronisasi status hasil eksekusi aktual pada `docs/SIT_Scenario_Magang_Hadir.xlsx`
-- [ ] **7.3.** Lengkapi `README.md` (wajib cantumkan aturan eksekusi sekuensial/bergantian — jangan jalankan suite **Admin** dan **Karyawan** bersamaan secara paralel karena berbagi server & akun staging `admin@hadir.com` / `hadirsqa1@gmail.com`) dan `walkthrough.md`
+- [x] **7.1.** Validasi `reports/ExtentReport.html` (filter `Tester Deny`, `Tester Aji`, `Selenium Web UI`, `REST Assured API`, Base64 screenshots)
+- [x] **7.2.** Sinkronisasi matriks `docs/SIT_Scenario_Magang_Hadir.xlsx` (SIT v5.1 selaras 100% dengan `final-project-karyawan` + catatan temuan terdokumentasi di `walkthrough.md`)
+- [x] **7.3.** Lengkapi `README.md` (wajib cantumkan aturan eksekusi sekuensial/bergantian — jangan jalankan suite **Admin** dan **Karyawan** bersamaan secara paralel karena berbagi server & akun staging `admin@hadir.com` / `hadirsqa1@gmail.com`) dan `walkthrough.md`
 

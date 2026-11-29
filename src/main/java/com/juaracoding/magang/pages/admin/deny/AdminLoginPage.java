@@ -73,7 +73,8 @@ public class AdminLoginPage extends BasePage {
     }
 
     public void loginWithDefaultAdmin() {
-        String decodedPassword = SecurityUtil.decode(Constants.ADMIN_PASSWORD_ENCODED);
+        String decodedPassword = SecurityUtil.decodeOrThrow(
+                Constants.ADMIN_PASSWORD_ENCODED, "ADMIN_PASSWORD");
         login(Constants.ADMIN_EMAIL, decodedPassword);
     }
 

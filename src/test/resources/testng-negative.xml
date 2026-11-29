@@ -19,10 +19,14 @@
             <class name="com.juaracoding.magang.tests.admin.deny.AdminLoginTest" />
             <class name="com.juaracoding.magang.tests.admin.aji.AdminDashboardTest" />
             <class name="com.juaracoding.magang.tests.admin.deny.AdminReportsGroupATest" />
+            <class name="com.juaracoding.magang.tests.admin.aji.AdminReportsGroupBTest" />
             <class name="com.juaracoding.magang.tests.admin.deny.AdminImportTest" />
             <class name="com.juaracoding.magang.tests.admin.deny.AdminManagementGroupATest" />
+            <class name="com.juaracoding.magang.tests.admin.aji.AdminManagementGroupBTest" />
             <class name="com.juaracoding.magang.tests.admin.deny.AdminCrossModuleDenyE2ETest" />
+            <class name="com.juaracoding.magang.tests.admin.aji.AdminCrossModuleAjiE2ETest" />
             <class name="com.juaracoding.magang.api.admin.AdminGroupAApiTest" />
+            <class name="com.juaracoding.magang.api.admin.AdminGroupBApiTest" />
         </classes>
     </test>
 

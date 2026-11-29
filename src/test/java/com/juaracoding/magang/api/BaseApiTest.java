@@ -66,7 +66,10 @@ public abstract class BaseApiTest {
      * @return Response REST Assured
      */
     public static Response authenticate(String email, String encodedPassword) {
-        String plainPassword = SecurityUtil.decode(encodedPassword);
+        String hint = Constants.HYBRID_EMPLOYEE_EMAIL.equals(email)
+                ? "HYBRID_EMPLOYEE_PASSWORD"
+                : "ADMIN_PASSWORD";
+        String plainPassword = SecurityUtil.decodeOrThrow(encodedPassword, hint);
 
         Map<String, Object> payload = new HashMap<>();
         payload.put("email", email);

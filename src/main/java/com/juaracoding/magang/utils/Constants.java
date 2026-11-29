@@ -13,7 +13,7 @@ public final class Constants {
     // ==========================================
     // WEB UI URLS
     // ==========================================
-    public static final String BASE_URL = "https://magang.dikahadir.com";
+    public static final String BASE_URL = EnvConfig.get("HADIR_BASE_URL", "https://magang.dikahadir.com");
     public static final String ADMIN_LOGIN_URL = BASE_URL + "/authentication/login";
     public static final String ADMIN_DASHBOARD_URL = BASE_URL + "/dashboards/dashboard";
     public static final String ADMIN_PENDING_URL = BASE_URL + "/dashboards/pending";
@@ -26,7 +26,7 @@ public final class Constants {
     // ==========================================
     // REAL BACKEND API URI & ENDPOINTS
     // ==========================================
-    public static final String API_BASE_URI = "https://api-dev.dikahadir.com/hadir-api-magang";
+    public static final String API_BASE_URI = EnvConfig.get("HADIR_API_BASE_URI", "https://api-dev.dikahadir.com/hadir-api-magang");
     public static final String API_STATIC_UPLOADS_BASE_URI = "https://api-dev.dikahadir.com/uploads";
     public static final String API_AUTH_ENDPOINT = "/authentication";
     public static final String API_UPLOAD_ENDPOINT = "/upload";
@@ -66,16 +66,18 @@ public final class Constants {
     public static final String API_MEETINGS_ENDPOINT = "/meetings";
 
     // ==========================================
-    // CREDENTIALS (BASE64 ENCODED - NO PLAINTEXT)
+    // CREDENTIALS (.env / OS ENV -> BASE64 IN RUNTIME)
     // ==========================================
-    public static final String ADMIN_EMAIL = "admin@hadir.com";
-    public static final String ADMIN_PASSWORD_ENCODED = "TWFnYW5nU1FBX0pDQDEyMw==";
+    public static final String ADMIN_EMAIL = EnvConfig.get("ADMIN_EMAIL", "admin@hadir.com");
+    public static final String ADMIN_PASSWORD_ENCODED =
+            EnvConfig.getEncodedSecret("ADMIN_PASSWORD_B64", "ADMIN_PASSWORD");
 
     // Kredensial Employee khusus untuk Hybrid @Before API Seeding
-    public static final String HYBRID_EMPLOYEE_EMAIL = "hadirsqa1@gmail.com";
-    public static final String HYBRID_EMPLOYEE_NAME = "Hadir SQA Testing 1";
-    public static final String HYBRID_EMPLOYEE_NIK = "D8240010";
-    public static final String HYBRID_EMPLOYEE_PASSWORD_ENCODED = "U1FBQEhhZGlyMTIzNDU=";
+    public static final String HYBRID_EMPLOYEE_EMAIL = EnvConfig.get("HYBRID_EMPLOYEE_EMAIL", "hadirsqa1@gmail.com");
+    public static final String HYBRID_EMPLOYEE_NAME = EnvConfig.get("HYBRID_EMPLOYEE_NAME", "Hadir SQA Testing 1");
+    public static final String HYBRID_EMPLOYEE_NIK = EnvConfig.get("HYBRID_EMPLOYEE_NIK", "D8240010");
+    public static final String HYBRID_EMPLOYEE_PASSWORD_ENCODED =
+            EnvConfig.getEncodedSecret("HYBRID_EMPLOYEE_PASSWORD_B64", "HYBRID_EMPLOYEE_PASSWORD");
 
     // Pool NIK valid dari dokumen referensi untuk pengujian registrasi / pencarian user (mengecualikan D8240010 milik hadirsqa1@gmail.com)
     public static final String[] VALID_NIK_POOL = {
