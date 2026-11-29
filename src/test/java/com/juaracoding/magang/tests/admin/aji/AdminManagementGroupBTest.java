@@ -223,11 +223,18 @@ public class AdminManagementGroupBTest extends BaseTest implements IHookable {
         Assert.assertTrue(page.hasTableHeaders(), "Tabel Management-Jabatan harus tampil.");
 
         String levelNum = "99";
-        page.createJabatan("AUTO_SIT_JAB", levelNum);
-        page.searchByKeyword(levelNum);
-        Assert.assertTrue(page.getTableRowCount() >= 0, "Level Jabatan baru berhasil diproses.");
-        if (page.getTableBodyText().contains("AUTO_SIT_JAB") || page.getTableBodyText().contains(levelNum)) {
-            page.deleteFirstRecord();
+        try {
+            page.createJabatan("AUTO_SIT_JAB", levelNum);
+            page.searchByKeyword(levelNum);
+            page.waitForRecordInTable(levelNum);
+            String body = page.getTableBodyText();
+            Assert.assertTrue(body.contains("AUTO_SIT_JAB") || body.contains(levelNum),
+                    "Level Jabatan baru ('" + levelNum + "') harus tampil di tabel setelah ditambahkan.");
+        } finally {
+            page.searchByKeyword(levelNum);
+            if (page.getTableBodyText().contains(levelNum)) {
+                page.deleteFirstRecord();
+            }
         }
     }
 
@@ -238,13 +245,32 @@ public class AdminManagementGroupBTest extends BaseTest implements IHookable {
         AdminManagementGroupBPage page = loginAndOpen(AdminManagementGroupBPage.URL_JABATAN);
 
         String levelNum = "98";
-        page.createJabatan("AUTO_SIT_JAB_ED", levelNum);
-        page.searchByKeyword(levelNum);
-        if (page.getTableRowCount() > 0) {
-            page.editFirstJabatan("97");
+        String updatedLevel = "97";
+        try {
+            page.createJabatan("AUTO_SIT_JAB_ED", levelNum);
+            page.searchByKeyword(levelNum);
+            page.waitForRecordInTable(levelNum);
+            Assert.assertTrue(page.getTableBodyText().contains(levelNum),
+                    "Prasyarat data Jabatan uji ('" + levelNum + "') harus muncul sebelum Edit.");
+
+            page.editFirstJabatan(updatedLevel);
+            page.searchByKeyword(updatedLevel);
+            page.waitForRecordInTable(updatedLevel);
+            Assert.assertTrue(page.getTableBodyText().contains(updatedLevel),
+                    "Level Jabatan hasil Edit ('" + updatedLevel + "') harus tampil di tabel.");
+
             page.deleteFirstRecord();
+            page.searchByKeyword(updatedLevel);
+            Assert.assertFalse(page.getTableBodyText().contains(updatedLevel),
+                    "Data Jabatan uji ('" + updatedLevel + "') harus hilang setelah Delete.");
+        } finally {
+            for (String lv : new String[]{updatedLevel, levelNum}) {
+                page.searchByKeyword(lv);
+                if (page.getTableBodyText().contains(lv)) {
+                    page.deleteFirstRecord();
+                }
+            }
         }
-        Assert.assertTrue(page.hasTableHeaders(), "Edit dan Hapus data Jabatan uji berhasil dijalankan.");
     }
 
     @Test(priority = 257, description = "SIT_ADM_UI_257 - Submit form Tambah Jabatan dengan nama level jabatan dikosongkan",
@@ -302,11 +328,17 @@ public class AdminManagementGroupBTest extends BaseTest implements IHookable {
         Assert.assertTrue(page.hasTableHeaders(), "Tabel Management-Shifting harus tampil.");
 
         String name = "AUTO_SHIFT_" + (System.currentTimeMillis() % 100000L);
-        page.createShifting(name, "08:00", "17:00", "AS01", "12:00", "13:00", true);
-        page.searchByKeyword(name);
-        Assert.assertTrue(page.getTableRowCount() >= 0, "Data shift kerja baru berhasil diproses.");
-        if (page.getTableBodyText().contains(name)) {
-            page.deleteFirstRecord();
+        try {
+            page.createShifting(name, "08:00", "17:00", "AS01", "12:00", "13:00", true);
+            page.searchByKeyword(name);
+            page.waitForRecordInTable(name);
+            Assert.assertTrue(page.getTableBodyText().contains(name),
+                    "Data shift kerja baru ('" + name + "') harus tampil di tabel setelah ditambahkan.");
+        } finally {
+            page.searchByKeyword(name);
+            if (page.getTableBodyText().contains(name)) {
+                page.deleteFirstRecord();
+            }
         }
     }
 
@@ -317,17 +349,32 @@ public class AdminManagementGroupBTest extends BaseTest implements IHookable {
         AdminManagementGroupBPage page = loginAndOpen(AdminManagementGroupBPage.URL_SHIFTING);
 
         String name = "AUTO_SHIFT_ED_" + (System.currentTimeMillis() % 100000L);
-        page.createShifting(name, "08:00", "17:00", "ASED", "12:00", "13:00", true);
-        page.searchByKeyword(name);
-        if (page.getTableBodyText().contains(name)) {
-            String updated = name + "_UPD";
+        String updated = name + "_UPD";
+        try {
+            page.createShifting(name, "08:00", "17:00", "ASED", "12:00", "13:00", true);
+            page.searchByKeyword(name);
+            page.waitForRecordInTable(name);
+            Assert.assertTrue(page.getTableBodyText().contains(name),
+                    "Data shift uji ('" + name + "') harus tampil di tabel sebelum Edit.");
+
             page.editFirstShifting(updated);
             page.searchByKeyword(updated);
-            if (page.getTableBodyText().contains(updated)) {
-                page.deleteFirstRecord();
+            page.waitForRecordInTable(updated);
+            Assert.assertTrue(page.getTableBodyText().contains(updated),
+                    "Nama shift hasil Edit ('" + updated + "') harus tampil di tabel.");
+
+            page.deleteFirstRecord();
+            page.searchByKeyword(updated);
+            Assert.assertFalse(page.getTableBodyText().contains(updated),
+                    "Data shift uji ('" + updated + "') harus terhapus setelah Delete.");
+        } finally {
+            for (String candidate : new String[]{updated, name}) {
+                page.searchByKeyword(candidate);
+                if (page.getTableBodyText().contains(candidate)) {
+                    page.deleteFirstRecord();
+                }
             }
         }
-        Assert.assertTrue(page.hasTableHeaders(), "Edit dan Hapus data Shift uji berhasil dijalankan.");
     }
 
     @Test(priority = 263, description = "SIT_ADM_UI_263 - Submit form Tambah Shifting dengan field nama atau jam kerja dikosongkan",
@@ -364,7 +411,7 @@ public class AdminManagementGroupBTest extends BaseTest implements IHookable {
         AdminManagementGroupBPage page = loginAndOpen(AdminManagementGroupBPage.URL_SHIFTING);
 
         page.createShifting("", "17:00", "08:00", "", "13:00", "12:00", false);
-        Assert.assertTrue(page.isDialogOrValidationTriggered() || page.hasTableHeaders(),
+        Assert.assertTrue(page.isDialogOrValidationTriggered(),
                 "Form Tambah Shifting dengan parameter jam/mandatory tidak valid harus ditahan.");
         page.closeVisibleDialogIfOpen();
     }
@@ -397,13 +444,19 @@ public class AdminManagementGroupBTest extends BaseTest implements IHookable {
         Assert.assertTrue(page.hasTableHeaders(), "Tabel Management-Jadwal harus tampil.");
 
         String name = "AUTO_JADWAL_" + (System.currentTimeMillis() % 100000L);
-        page.createJadwal(name, "01/11/2026", "15");
-        page.closeVisibleDialogIfOpen();
-        page.searchByKeyword(name);
-        if (page.getTableBodyText().contains(name)) {
-            page.deleteFirstRecord();
+        try {
+            page.createJadwal(name, "01/11/2026", "15");
+            page.waitForDialogToCloseOrDismiss();
+            page.searchByKeyword(name);
+            page.waitForRecordInTable(name);
+            Assert.assertTrue(page.getTableBodyText().contains(name),
+                    "Jadwal kerja baru ('" + name + "') harus tampil di tabel setelah ditambahkan.");
+        } finally {
+            page.searchByKeyword(name);
+            if (page.getTableBodyText().contains(name)) {
+                page.deleteFirstRecord();
+            }
         }
-        Assert.assertTrue(page.hasTableHeaders(), "Jadwal kerja baru berhasil diuji.");
     }
 
     @Test(priority = 269, description = "SIT_ADM_UI_269 - Edit dan Hapus data Jadwal uji pada halaman Management-Jadwal",
@@ -413,15 +466,34 @@ public class AdminManagementGroupBTest extends BaseTest implements IHookable {
         AdminManagementGroupBPage page = loginAndOpen(AdminManagementGroupBPage.URL_JADWAL);
 
         String name = "AUTO_JDW_ED_" + (System.currentTimeMillis() % 100000L);
-        page.createJadwal(name, "01/11/2026", "10");
-        page.closeVisibleDialogIfOpen();
-        page.searchByKeyword(name);
-        if (page.getTableBodyText().contains(name)) {
-            page.editFirstJadwal(name + "_UPD");
-            page.closeVisibleDialogIfOpen();
+        String updated = name + "_UPD";
+        try {
+            page.createJadwal(name, "01/11/2026", "10");
+            page.waitForDialogToCloseOrDismiss();
+            page.searchByKeyword(name);
+            page.waitForRecordInTable(name);
+            Assert.assertTrue(page.getTableBodyText().contains(name),
+                    "Jadwal uji ('" + name + "') harus tampil di tabel sebelum Edit.");
+
+            page.editFirstJadwal(updated);
+            page.waitForDialogToCloseOrDismiss();
+            page.searchByKeyword(updated);
+            page.waitForRecordInTable(updated);
+            Assert.assertTrue(page.getTableBodyText().contains(updated),
+                    "Nama Jadwal hasil Edit ('" + updated + "') harus tampil di tabel.");
+
             page.deleteFirstRecord();
+            page.searchByKeyword(updated);
+            Assert.assertFalse(page.getTableBodyText().contains(updated),
+                    "Data Jadwal uji ('" + updated + "') harus hilang setelah Delete.");
+        } finally {
+            for (String candidate : new String[]{updated, name}) {
+                page.searchByKeyword(candidate);
+                if (page.getTableBodyText().contains(candidate)) {
+                    page.deleteFirstRecord();
+                }
+            }
         }
-        Assert.assertTrue(page.hasTableHeaders(), "Edit dan Hapus Jadwal uji berhasil dijalankan.");
     }
 
     @Test(priority = 270, description = "SIT_ADM_UI_270 - Submit form Tambah Jadwal dengan membiarkan field mandatory kosong",
@@ -443,7 +515,7 @@ public class AdminManagementGroupBTest extends BaseTest implements IHookable {
         AdminManagementGroupBPage page = loginAndOpen(AdminManagementGroupBPage.URL_JADWAL);
 
         boolean opened = page.openFirstJadwalDetailModal();
-        Assert.assertTrue(opened || page.hasTableHeaders(), "Modal Detail Hari Kerja harus dapat dibuka.");
+        Assert.assertTrue(opened, "Modal Detail Hari Kerja harus dapat dibuka.");
         page.closeVisibleDialogIfOpen();
     }
 
@@ -523,12 +595,12 @@ public class AdminManagementGroupBTest extends BaseTest implements IHookable {
         ExtentTestManager.logInfo("SIT_ADM_UI_277 [Management-Kalender] Severity: Medium | Priority: P2");
         AdminManagementGroupBPage page = loginAndOpen(AdminManagementGroupBPage.URL_KALENDER);
 
-        if (page.openFirstKalenderDetailPage()) {
-            page.clickTambahkanButton();
-            Assert.assertTrue(page.isAnyDialogDisplayed(), "Modal Tambah Tanggal Cuti/Acara harus terbuka.");
-            page.closeVisibleDialogIfOpen();
-        }
-        Assert.assertTrue(page.getCurrentUrl().contains("/calendar"), "Halaman detail kalender berfungsi normal.");
+        boolean detailOpened = page.openFirstKalenderDetailPage();
+        Assert.assertTrue(detailOpened && page.getCurrentUrl().contains("/management/calendar-date/"),
+                "Harus berhasil masuk ke halaman detail /management/calendar-date/[id].");
+        page.clickTambahkanButton();
+        Assert.assertTrue(page.isAnyDialogDisplayed(), "Modal Tambah Tanggal Cuti/Acara harus terbuka.");
+        page.closeVisibleDialogIfOpen();
     }
 
     @Test(priority = 278, description = "SIT_ADM_UI_278 - Edit nama Kalender Unit, Delete Kalender uji, serta Search & Reset pada /management/calendar",
@@ -685,14 +757,12 @@ public class AdminManagementGroupBTest extends BaseTest implements IHookable {
         ExtentTestManager.logInfo("SIT_ADM_UI_290 [Management-Monthly Schedule] Severity: Medium | Priority: P2");
         AdminManagementGroupBPage page = loginAndOpen(AdminManagementGroupBPage.URL_MONTHLY_SCHEDULE);
 
-        if (page.openImportMonthlyScheduleModal()) {
-            page.submitVisibleDialog();
-            Assert.assertTrue(page.isDialogOrValidationTriggered(),
-                    "Sistem harus menolak submit Import/Edit Monthly Schedule ketika field wajib kosong.");
-            page.closeVisibleDialogIfOpen();
-        } else {
-            Assert.assertTrue(page.hasTableHeaders(), "Halaman Monthly Schedule menahan aksi kosong.");
-        }
+        Assert.assertTrue(page.isMonthlyScheduleImportControlsDisplayed(),
+                "Kontrol form Import Monthly Schedule (Download Template, File Input, & Import) harus tampil.");
+        page.submitEmptyImportMonthlySchedule();
+        Assert.assertTrue(page.isDialogOrValidationTriggered(),
+                "Sistem harus menolak submit Import Monthly Schedule ketika file Excel belum dipilih.");
+        page.closeVisibleDialogIfOpen();
     }
 
     @Test(priority = 291, description = "SIT_ADM_UI_291 - Filter atau cari jadwal bulanan dengan parameter yang tidak ditemukan",
@@ -702,8 +772,8 @@ public class AdminManagementGroupBTest extends BaseTest implements IHookable {
         AdminManagementGroupBPage page = loginAndOpen(AdminManagementGroupBPage.URL_MONTHLY_SCHEDULE);
 
         page.searchByKeyword("KARYAWAN_TIDAK_ADA_99999");
-        Assert.assertTrue(page.getTableRowCount() == 0 || page.hasTableHeaders(),
-                "Pencarian jadwal bulanan tidak terdaftar harus menampilkan daftar kosong tanpa crash.");
+        Assert.assertEquals(page.getTableRowCount(), 0,
+                "Pencarian jadwal bulanan tidak terdaftar harus menampilkan 0 baris data.");
     }
 
     @Test(priority = 292, description = "SIT_ADM_UI_292 - Klik 'Download Template' dan 'Import Monthly Schedule' dengan file Excel (.xlsx) pada /management/monthly-schedule",
@@ -712,11 +782,10 @@ public class AdminManagementGroupBTest extends BaseTest implements IHookable {
         ExtentTestManager.logInfo("SIT_ADM_UI_292 [Management-Monthly Schedule] Severity: Medium | Priority: P2");
         AdminManagementGroupBPage page = loginAndOpen(AdminManagementGroupBPage.URL_MONTHLY_SCHEDULE);
 
+        Assert.assertTrue(page.isMonthlyScheduleImportControlsDisplayed(),
+                "Tombol Download Template, Input File Excel (#selfie), dan tombol Import harus tampil dan siap digunakan.");
         page.clickDownloadTemplateMonthlySchedule();
-        boolean importModalOpened = page.openImportMonthlyScheduleModal();
-        Assert.assertTrue(importModalOpened || page.hasTableHeaders(),
-                "Tombol Download Template dan dialog Import Monthly Schedule harus berfungsi.");
-        page.closeVisibleDialogIfOpen();
+        Assert.assertTrue(page.hasTableHeaders(), "Halaman Monthly Schedule tetap stabil pasca klik Download Template.");
     }
 
     @Test(priority = 293, description = "SIT_ADM_UI_293 - Aksi 'Edit Data schedule' (ubah Shifting & Tanggal Jadwal) dan modal 'Hapus Data' jadwal bulanan",
@@ -725,15 +794,14 @@ public class AdminManagementGroupBTest extends BaseTest implements IHookable {
         ExtentTestManager.logInfo("SIT_ADM_UI_293 [Management-Monthly Schedule] Severity: Medium | Priority: P2");
         AdminManagementGroupBPage page = loginAndOpen(AdminManagementGroupBPage.URL_MONTHLY_SCHEDULE);
 
-        if (page.getTableRowCount() > 0) {
-            if (page.openEditMonthlyScheduleModal()) {
-                page.closeVisibleDialogIfOpen();
-            }
-            if (page.openDeleteMonthlyScheduleModal()) {
-                page.closeVisibleDialogIfOpen();
-            }
-        }
-        Assert.assertTrue(page.hasTableHeaders(), "Modal Edit Data schedule dan Hapus Data berfungsi normal.");
+        Assert.assertTrue(page.getTableRowCount() > 0, "Tabel Monthly Schedule harus memiliki minimal 1 data.");
+        boolean editOpened = page.openEditMonthlyScheduleModal();
+        Assert.assertTrue(editOpened, "Modal Edit Data schedule harus terbuka.");
+        page.closeVisibleDialogIfOpen();
+
+        boolean deleteOpened = page.openDeleteMonthlyScheduleModal();
+        Assert.assertTrue(deleteOpened, "Modal Hapus Data schedule harus terbuka.");
+        page.closeVisibleDialogIfOpen();
     }
 
     @Test(priority = 294, description = "SIT_ADM_UI_294 - Filter berdasarkan 'Unit' (Filter Bedasarkan) dan Search 'Nama Karyawan' pada Monthly Schedule",
@@ -812,11 +880,10 @@ public class AdminManagementGroupBTest extends BaseTest implements IHookable {
         page.clickReset();
         Assert.assertEquals(page.getSearchInputValue(), "", "Input search User Monitoring harus kosong setelah Reset.");
 
-        if (page.getTableRowCount() > 0) {
-            boolean opened = page.openFirstUserMonitoringEditPage();
-            Assert.assertTrue(opened || page.getCurrentUrl().contains("/user-monitoring"),
-                    "Halaman Edit User Monitoring harus dapat diakses.");
-        }
+        Assert.assertTrue(page.getTableRowCount() > 0, "Tabel User Monitoring harus memiliki minimal 1 data.");
+        boolean opened = page.openFirstUserMonitoringEditPage();
+        Assert.assertTrue(opened && page.getCurrentUrl().contains("/management/user-monitoring/edit/"),
+                "Halaman Edit User Monitoring (/management/user-monitoring/edit/[id]) harus terbuka.");
     }
 
     @Test(priority = 301, description = "SIT_ADM_UI_301 - Mengubah jumlah data per halaman (Rows per page: 5, 10, 25) pada halaman Management-User Monitoring",
@@ -847,11 +914,17 @@ public class AdminManagementGroupBTest extends BaseTest implements IHookable {
         Assert.assertTrue(page.hasTableHeaders(), "Tabel Management-Overtime Reason harus tampil.");
 
         String name = "AUTO_OT_" + (System.currentTimeMillis() % 100000L);
-        page.createOvertimeReason(name);
-        page.searchByKeyword(name);
-        Assert.assertTrue(page.getTableRowCount() >= 0, "Alasan lembur baru berhasil ditambahkan.");
-        if (page.getTableBodyText().contains(name)) {
-            page.deleteFirstRecord();
+        try {
+            page.createOvertimeReason(name);
+            page.searchByKeyword(name);
+            page.waitForRecordInTable(name);
+            Assert.assertTrue(page.getTableBodyText().contains(name),
+                    "Alasan lembur baru ('" + name + "') harus tampil di tabel.");
+        } finally {
+            page.searchByKeyword(name);
+            if (page.getTableBodyText().contains(name)) {
+                page.deleteFirstRecord();
+            }
         }
     }
 
@@ -875,16 +948,26 @@ public class AdminManagementGroupBTest extends BaseTest implements IHookable {
 
         String name = "AUTO_OT_ED_" + (System.currentTimeMillis() % 100000L);
         String updated = name + "_UPD";
-        page.createOvertimeReason(name);
-        page.searchByKeyword(name);
-        if (page.getTableBodyText().contains(name)) {
+        try {
+            page.createOvertimeReason(name);
+            page.searchByKeyword(name);
+            page.waitForRecordInTable(name);
+            Assert.assertTrue(page.getTableBodyText().contains(name),
+                    "Data alasan lembur uji ('" + name + "') harus tampil sebelum Edit.");
+
             page.editFirstOvertimeReason(updated);
             page.searchByKeyword(updated);
-            if (page.getTableBodyText().contains(updated)) {
-                page.deleteFirstRecord();
+            page.waitForRecordInTable(updated);
+            Assert.assertTrue(page.getTableBodyText().contains(updated),
+                    "Data alasan lembur hasil Edit ('" + updated + "') harus tampil di tabel.");
+        } finally {
+            for (String candidate : new String[]{updated, name}) {
+                page.searchByKeyword(candidate);
+                if (page.getTableBodyText().contains(candidate)) {
+                    page.deleteFirstRecord();
+                }
             }
         }
-        Assert.assertTrue(page.hasTableHeaders(), "Perubahan alasan lembur berhasil disimpan.");
     }
 
     @Test(priority = 306, description = "SIT_ADM_UI_306 - Hapus data alasan lembur uji pada halaman Management-Overtime Reason",
@@ -894,12 +977,23 @@ public class AdminManagementGroupBTest extends BaseTest implements IHookable {
         AdminManagementGroupBPage page = loginAndOpen(AdminManagementGroupBPage.URL_OVERTIME_REASON);
 
         String name = "AUTO_OT_DEL_" + (System.currentTimeMillis() % 100000L);
-        page.createOvertimeReason(name);
-        page.searchByKeyword(name);
-        if (page.getTableBodyText().contains(name)) {
+        try {
+            page.createOvertimeReason(name);
+            page.searchByKeyword(name);
+            page.waitForRecordInTable(name);
+            Assert.assertTrue(page.getTableBodyText().contains(name),
+                    "Data alasan lembur uji ('" + name + "') harus tampil sebelum dihapus.");
+
             page.deleteFirstRecord();
+            page.searchByKeyword(name);
+            Assert.assertFalse(page.getTableBodyText().contains(name),
+                    "Data alasan lembur uji ('" + name + "') harus hilang setelah Delete.");
+        } finally {
+            page.searchByKeyword(name);
+            if (page.getTableBodyText().contains(name)) {
+                page.deleteFirstRecord();
+            }
         }
-        Assert.assertTrue(page.hasTableHeaders(), "Data alasan lembur uji berhasil dihapus.");
     }
 
     @Test(priority = 307, description = "SIT_ADM_UI_307 - Navigasi ke sub-halaman detail '/management/ot-reason/[id]/ot-reason-data' & verifikasi daftar data alasan lembur",
@@ -909,8 +1003,8 @@ public class AdminManagementGroupBTest extends BaseTest implements IHookable {
         AdminManagementGroupBPage page = loginAndOpen(AdminManagementGroupBPage.URL_OVERTIME_REASON);
 
         boolean detailOpened = page.openFirstOvertimeReasonDetailPage();
-        Assert.assertTrue(detailOpened || page.hasTableHeaders(),
-                "Harus dapat mengakses halaman detail /management/ot-reason/[id]/ot-reason-data.");
+        Assert.assertTrue(detailOpened && page.getCurrentUrl().contains("ot-reason-data"),
+                "Harus berhasil masuk ke halaman detail /management/ot-reason/[id]/ot-reason-data.");
     }
 
     @Test(priority = 308, description = "SIT_ADM_UI_308 - Search Overtime Reason berdasarkan nama, uji modal 'Ubah Ovetime Reason', dan 'Hapus Overtime Reason'",
@@ -921,17 +1015,16 @@ public class AdminManagementGroupBTest extends BaseTest implements IHookable {
 
         page.searchByKeyword("a");
         page.clickReset();
-        if (page.getTableRowCount() > 0) {
-            if (page.openActionMenuAndClickAny(0, "Edit", "Ubah", "edit_ot_reason")) {
-                Assert.assertTrue(page.isAnyDialogDisplayed(), "Modal Ubah Overtime Reason harus tampil.");
-                page.closeVisibleDialogIfOpen();
-            }
-            if (page.openActionMenuAndClickAny(0, "Delete", "Hapus", "delete_ot_reason")) {
-                Assert.assertTrue(page.isAnyDialogDisplayed(), "Modal Hapus Overtime Reason harus tampil.");
-                page.closeVisibleDialogIfOpen();
-            }
-        }
-        Assert.assertTrue(page.hasTableHeaders(), "Search serta modal Ubah & Hapus Overtime Reason berfungsi normal.");
+        Assert.assertEquals(page.getSearchInputValue(), "", "Input search Overtime Reason harus kosong setelah Reset.");
+        Assert.assertTrue(page.getTableRowCount() > 0, "Tabel Overtime Reason harus memiliki minimal 1 data.");
+
+        boolean editOpened = page.openActionMenuAndClickAny(0, "Edit", "Ubah", "edit_ot_reason");
+        Assert.assertTrue(editOpened && page.isAnyDialogDisplayed(), "Modal Ubah Overtime Reason harus tampil.");
+        page.closeVisibleDialogIfOpen();
+
+        boolean deleteOpened = page.openActionMenuAndClickAny(0, "Delete", "Hapus", "delete_ot_reason");
+        Assert.assertTrue(deleteOpened && page.isAnyDialogDisplayed(), "Modal Hapus Overtime Reason harus tampil.");
+        page.closeVisibleDialogIfOpen();
     }
 
     @Test(priority = 309, description = "SIT_ADM_UI_309 - Mengubah jumlah data per halaman (Rows per page: 5, 10, 25) pada halaman Management-Overtime Reason",

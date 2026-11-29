@@ -10,6 +10,7 @@ import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
@@ -663,13 +664,15 @@ public class AdminManagementGroupBPage extends BasePage {
         waitForDialogToCloseOrDismiss();
     }
 
-    public void editFirstJabatan(String updatedName) {
+    public void editFirstJabatan(String updatedLevel) {
+        editFirstJabatan("AUTO_SIT_JAB_UPD", updatedLevel);
+    }
+
+    public void editFirstJabatan(String updatedName, String updatedLevel) {
         if (openActionMenuAndClickAny(0, "Edit", "Ubah")) {
             sleepQuietly(400);
-            List<WebElement> dialogInputs = driver.findElements(By.cssSelector("div.MuiDialog-paper input, div[role='dialog'] input"));
-            if (!dialogInputs.isEmpty()) {
-                typeSafely(dialogInputs.get(0), updatedName);
-            }
+            fillDialogInputByNameOrId("name", updatedName);
+            fillDialogInputByNameOrId("level", updatedLevel);
             submitVisibleDialog();
             waitForDialogToCloseOrDismiss();
         }
@@ -692,20 +695,71 @@ public class AdminManagementGroupBPage extends BasePage {
     public void createShifting(String name, String timeIn, String timeOut, String code, String breakStart, String breakEnd, boolean waitClose) {
         clickTambahkanButton();
         sleepQuietly(400);
-        fillDialogInputByNameOrId("name", name);
-        selectFirstOptionInDialogAutocomplete("job_departement", "Pilih Unit");
-        fillDialogInputByNameOrId("time_in", timeIn);
-        fillDialogInputByNameOrId("time_out", timeOut);
-        fillDialogInputByNameOrId("code", code);
+        if (name != null && !name.isEmpty()) {
+            fillDialogInputByNameOrId("name", name);
+        }
+        if (name != null && !name.isEmpty()) {
+            selectFirstOptionInDialogAutocomplete("job_departement", "Pilih Unit");
+        }
+        selectTimeInDialogClockPicker("08:00", 0, timeIn);
+        selectTimeInDialogClockPicker("17:00", 0, timeOut);
+        if (code != null && !code.isEmpty()) {
+            fillDialogInputByNameOrId("code", code);
+        }
         if (breakStart != null) {
-            fillDialogInputByNameOrId("break_start_time", breakStart);
+            selectTimeInDialogClockPicker("14:00", 0, breakStart);
         }
         if (breakEnd != null) {
-            fillDialogInputByNameOrId("break_end_time", breakEnd);
+            selectTimeInDialogClockPicker("14:00", 1, breakEnd);
         }
         submitVisibleDialog();
         if (waitClose) {
             waitForDialogToCloseOrDismiss();
+        }
+    }
+
+    private void selectTimeInDialogClockPicker(String placeholder, int index, String timeHhMm) {
+        if (timeHhMm == null || !timeHhMm.contains(":")) {
+            return;
+        }
+        String[] parts = timeHhMm.trim().split(":");
+        int hour = Integer.parseInt(parts[0]);
+        int minute = Integer.parseInt(parts[1]);
+
+        List<WebElement> els = driver.findElements(By.cssSelector(
+                "div[role='dialog'] input[placeholder='" + placeholder + "'], div.MuiDialog-paper input[placeholder='" + placeholder + "']"));
+        List<WebElement> visible = new ArrayList<>();
+        for (WebElement el : els) {
+            if (el.isDisplayed()) {
+                visible.add(el);
+            }
+        }
+        if (index < 0 || index >= visible.size()) {
+            return;
+        }
+        WebElement input = visible.get(index);
+        try {
+            WebElement clockBtn = input.findElement(By.xpath("./ancestor::div[contains(@class,'MuiInputBase-root')]//button"));
+            click(clockBtn);
+            sleepQuietly(450);
+
+            List<WebElement> hourOpts = driver.findElements(By.cssSelector("div.MuiClock-root span[aria-label='" + hour + " hours']"));
+            if (!hourOpts.isEmpty()) {
+                new Actions(driver).moveToElement(hourOpts.get(0)).click().perform();
+                sleepQuietly(400);
+            }
+            List<WebElement> minOpts = driver.findElements(By.cssSelector("div.MuiClock-root span[aria-label='" + minute + " minutes']"));
+            if (!minOpts.isEmpty()) {
+                new Actions(driver).moveToElement(minOpts.get(0)).click().perform();
+                sleepQuietly(350);
+            }
+            if (!driver.findElements(By.cssSelector("div.MuiClock-root")).isEmpty()) {
+                driver.findElement(By.tagName("body")).sendKeys(Keys.ESCAPE);
+                sleepQuietly(250);
+            }
+        } catch (Exception e) {
+            logger.warn("ClockPicker selection fallback for {}={}: {}", placeholder, timeHhMm, e.getMessage());
+            typeSafely(input, timeHhMm);
         }
     }
 
@@ -766,8 +820,18 @@ public class AdminManagementGroupBPage extends BasePage {
         if (openActionMenuAndClickAny(0, "Edit", "Ubah")) {
             sleepQuietly(400);
             fillDialogInputByNameOrId("nameJadwal", updatedName);
+            List<WebElement> hariInputs = driver.findElements(By.cssSelector("div[role='dialog'] input#name, div[role='dialog'] input[name='name']"));
+            if (!hariInputs.isEmpty()) {
+                click(hariInputs.get(0));
+                sleepQuietly(400);
+                List<WebElement> terapkanBtns = driver.findElements(By.xpath("//div[@role='dialog']//button[normalize-space()='Terapkan']"));
+                if (!terapkanBtns.isEmpty()) {
+                    click(terapkanBtns.get(0));
+                    sleepQuietly(400);
+                }
+            }
             submitVisibleDialog();
-            sleepQuietly(500);
+            waitForDialogToCloseOrDismiss();
         }
     }
 
@@ -891,13 +955,30 @@ public class AdminManagementGroupBPage extends BasePage {
     }
 
     public boolean openImportMonthlyScheduleModal() {
-        List<WebElement> btns = driver.findElements(By.xpath("//button[contains(normalize-space(),'Import Monthly Schedule')]"));
+        List<WebElement> btns = driver.findElements(By.xpath(
+                "//button[normalize-space()='Import' or contains(normalize-space(),'Import Monthly Schedule')]"));
         if (!btns.isEmpty()) {
             click(btns.get(0));
             sleepQuietly(500);
-            return isAnyDialogDisplayed() || !driver.findElements(By.cssSelector("input[type='file'], input#selfie")).isEmpty();
+            return isDialogOrValidationTriggered()
+                    || !driver.findElements(By.cssSelector("input[type='file'], input#selfie")).isEmpty();
         }
         return false;
+    }
+
+    public boolean isMonthlyScheduleImportControlsDisplayed() {
+        boolean hasImportBtn = !driver.findElements(By.xpath("//button[normalize-space()='Import']")).isEmpty();
+        boolean hasDownloadBtn = !driver.findElements(By.xpath("//button[contains(normalize-space(),'Download Template')]")).isEmpty();
+        boolean hasFileInput = !driver.findElements(By.cssSelector("input#selfie, input[type='file']")).isEmpty();
+        return hasImportBtn && hasDownloadBtn && hasFileInput;
+    }
+
+    public void submitEmptyImportMonthlySchedule() {
+        List<WebElement> btns = driver.findElements(By.xpath("//button[normalize-space()='Import']"));
+        if (!btns.isEmpty()) {
+            click(btns.get(0));
+            sleepQuietly(500);
+        }
     }
 
     public boolean openEditMonthlyScheduleModal() {
