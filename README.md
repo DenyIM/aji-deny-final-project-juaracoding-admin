@@ -1,6 +1,6 @@
 # HADIR Magang Admin — Enterprise Test Automation Framework
 
-Repositori **Enterprise Web UI & API Test Automation Framework** khusus untuk **Portal Admin HRD** pada platform [magang.dikahadir.com](https://magang.dikahadir.com), mencakup **451 Test Cases** (**321 Web UI** + **130 REST Assured API**) sesuai matriks [docs/SIT_Scenario_Magang_Hadir.xlsx](docs/SIT_Scenario_Magang_Hadir.xlsx) (**SIT v5.1**).
+Repositori **Enterprise Web UI & API Test Automation Framework** khusus untuk **Portal Admin HRD** pada platform [magang.dikahadir.com](https://magang.dikahadir.com), mencakup **464 Test Cases** (**330 Web UI** + **134 REST Assured API**) sesuai matriks [docs/SIT_Scenario_Magang_Hadir.xlsx](docs/SIT_Scenario_Magang_Hadir.xlsx) (**SIT v5.2**).
 
 ---
 
@@ -28,12 +28,12 @@ Repositori **Enterprise Web UI & API Test Automation Framework** khusus untuk **
 
 ---
 
-## Pembagian Tugas & Cakupan Pengujian (451 Admin TCs)
+## Pembagian Tugas & Cakupan Pengujian (464 Admin TCs)
 
-| SDET / Group | Web UI & Hybrid E2E (`321 TCs`) | REST Assured API (`130 TCs`) | Total | Suite Runner |
+| SDET / Group | Web UI & Hybrid E2E (`330 TCs`) | REST Assured API (`134 TCs`) | Total | Suite Runner |
 | :--- | :--- | :--- | :---: | :--- |
-| **Tester Deny** | **173 TCs**: Login (`001–012`), Laporan Group A (`026–079`), Import (`154–169`), Management Group A (`170–254`), Cross-Module E2E Deny (`311–315, 321`) | **65 TCs** (`SIT_ADM_API_001–030, 061–095`): Auth/JWT, Users CRUD, Activity/Corrections GET, Bulk Import Excel, Binary Export/Reports, Upload Security, Sync & RBAC | **238 TCs** (52.8%) | `testng-deny.xml` |
-| **Tester Aji** | **148 TCs**: Dashboard (`013–025`), Laporan Group B + Approval + Download (`080–153`), Management Group B (`255–310`), Cross-Module E2E Aji (`316–320`) | **65 TCs** (`SIT_ADM_API_031–060, 096–130`): Reports GET/SLA, Approvals & State Workflow, Master Data CRUD 14 Resources & Calendar Auth | **213 TCs** (47.2%) | `testng-aji.xml` |
+| **Tester Deny** | **182 TCs**: Login (`001–012`), Laporan Group A (`026–079`), Import (`154–169`), Management Group A (`170–254`), Cross-Module E2E Deny (`311–315, 321`), Ubah Password (`322–330`) | **69 TCs** (`SIT_ADM_API_001–030, 061–095, 131–134`): Auth/JWT, Users CRUD, Activity/Corrections GET, Bulk Import Excel, Binary Export/Reports, Upload Security, Sync, RBAC & Ubah Password | **251 TCs** (`54.1%`) | `testng-deny.xml` |
+| **Tester Aji** | **148 TCs**: Dashboard (`013–025`), Laporan Group B + Approval + Download (`080–153`), Management Group B (`255–310`), Cross-Module E2E Aji (`316–320`) | **65 TCs** (`SIT_ADM_API_031–060, 096–130`): Reports GET/SLA, Approvals & State Workflow, Master Data CRUD 14 Resources & Calendar Auth | **213 TCs** (`45.9%`) | `testng-aji.xml` |
 
 ---
 
@@ -42,12 +42,14 @@ Repositori **Enterprise Web UI & API Test Automation Framework** khusus untuk **
 ```text
 final-project-admin/
 ├── pom.xml
+├── .env.example
+├── README.md
 ├── plan.md
 ├── tasklist.md
 ├── walkthrough.md
 ├── WebKaryawanPrompt.md
 ├── docs/
-│   └── SIT_Scenario_Magang_Hadir.xlsx       # Single Source of Truth SIT v5.1 (755 TCs: 451 Admin + 304 Karyawan)
+│   └── SIT_Scenario_Magang_Hadir.xlsx       # Single Source of Truth SIT v5.2 (768 TCs: 464 Admin + 304 Karyawan)
 ├── reports/
 │   ├── ExtentReport.html
 │   └── screenshots/
@@ -57,10 +59,10 @@ final-project-admin/
     │   ├── pages/
     │   │   ├── BasePage.java
     │   │   └── admin/
-    │   │       ├── deny/                    # AdminLoginPage, AdminReportsGroupAPage, AdminLeavePage, AdminImportPage, AdminManagementGroupAPage, AdminCrossModuleE2EPage
+    │   │       ├── deny/                    # AdminLoginPage, AdminChangePasswordPage, AdminReportsGroupAPage, AdminLeavePage, AdminImportPage, AdminManagementGroupAPage, AdminCrossModuleE2EPage
     │   │       └── aji/                     # AdminDashboardPage, AdminReportsGroupBPage, AdminApprovalPage, AdminDownloadPage, AdminManagementGroupBPage, AdminCrossModuleAjiE2EPage
     │   ├── reports/{ExtentManager,ExtentTestManager}.java
-    │   └── utils/{Constants,SecurityUtil,ScreenshotUtil}.java
+    │   └── utils/{Constants,EnvConfig,SecurityUtil,ScreenshotUtil}.java
     └── test/
         ├── java/com/juaracoding/magang/
         │   ├── BaseTest.java
@@ -70,11 +72,11 @@ final-project-admin/
         │   │   ├── helper/EmployeeApiHelper.java
         │   │   └── admin/{AdminGroupAApiTest,AdminGroupBApiTest}.java
         │   └── tests/admin/
-        │       ├── deny/{AdminLoginTest,AdminReportsGroupATest,AdminImportTest,AdminManagementGroupATest,AdminCrossModuleDenyE2ETest}.java
+        │       ├── deny/{AdminLoginTest,AdminChangePasswordTest,AdminReportsGroupATest,AdminImportTest,AdminManagementGroupATest,AdminCrossModuleDenyE2ETest}.java
         │       └── aji/{AdminDashboardTest,AdminReportsGroupBTest,AdminManagementGroupBTest,AdminCrossModuleAjiE2ETest}.java
         └── resources/
-            ├── testng.xml                   # Master Suite (451 TCs)
-            ├── testng-deny.xml              # Suite Tester Deny (238 TCs)
+            ├── testng.xml                   # Master Suite (464 TCs)
+            ├── testng-deny.xml              # Suite Tester Deny (251 TCs)
             ├── testng-aji.xml               # Suite Tester Aji (213 TCs)
             ├── testng-smoke.xml             # Smoke Critical Path Suite
             ├── testng-regression.xml        # Full Regression Suite
@@ -96,7 +98,7 @@ Seluruh kredensial staging tidak disimpan di dalam kode sumber (GitHub). Sebelum
 2. Isi kredensial staging pada `.env` (mendukung **plaintext** standar maupun **`_B64` Base64**):
    - Plaintext: `ADMIN_PASSWORD=...` & `HYBRID_EMPLOYEE_PASSWORD=...`
    - Base64: `ADMIN_PASSWORD_B64=...` & `HYBRID_EMPLOYEE_PASSWORD_B64=...`
-3. Pada **CI/CD (GitHub Actions / Jenkins)**, simpan nilai variabel di atas pada **Repository Secrets**, lalu ekspor sebagai environment variable pada workflow step:
+3. *(Opsional jika nanti diintegrasikan ke CI/CD seperti GitHub Actions / Jenkins)* Simpan nilai variabel di atas pada **Repository Secrets**, lalu ekspor sebagai environment variable pada workflow step:
    ```yaml
    env:
      ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
@@ -117,7 +119,7 @@ mvn clean test-compile
 
 ### 2. Menjalankan TestNG Suites (Headless Default)
 ```bash
-# Master Suite (seluruh 451 TCs Admin)
+# Master Suite (seluruh 464 TCs Admin)
 mvn clean test
 
 # Suite per Tester
@@ -150,5 +152,7 @@ mvn test -Dtest=AdminManagementGroupBTest -Dheadless=false
 
 ## Laporan Hasil Pengujian
 - **ExtentReport HTML**: [reports/ExtentReport.html](reports/ExtentReport.html) — mendukung filter kategori `Tester Deny`, `Tester Aji`, `Selenium Web UI`, `REST Assured API`, serta `smoke` / `regression` / `positive` / `negative`.
+  - *Preview langsung di browser*: [Lihat ExtentReport via HTMLPreview](https://htmlpreview.github.io/?https://github.com/DenyIM/aji-deny-final-project-juaracoding-admin/blob/main/reports/ExtentReport.html)
+- **Ringkasan Full Run Admin (1 Des 2026 — 464 TCs)**: `295 Passed` | `169 Failed` (`107` *staging login rate-limit* di tengah eksekusi beruntun, `30` *Known Defect/Security*, `32` lainnya) | `0 Skipped` | Durasi: `04:34 jam`.
 - **Failure Screenshots**: [reports/screenshots/](reports/screenshots/) (disematkan juga sebagai Base64 di dalam `ExtentReport.html`).
 - **Maven Surefire XML**: `target/surefire-reports/`.
